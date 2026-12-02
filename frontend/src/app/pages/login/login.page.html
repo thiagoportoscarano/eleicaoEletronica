@@ -1,0 +1,45 @@
+<app-header titulo="Eleição Eletrônica" [mostrarSair]="false" />
+
+<ion-content class="ion-padding">
+  <div class="topo ion-text-center">
+    <h1>Bem-vindo</h1>
+    <ion-text color="medium"><p>Entre com seu login e senha</p></ion-text>
+  </div>
+
+  @if (aviso$) {
+    <ion-note color="warning" class="aviso">{{ aviso$ }}</ion-note>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="entrar()">
+    <ion-list lines="full">
+      <ion-item>
+        <ion-input
+          label="Login" labelPlacement="floating" formControlName="login"
+          autocomplete="username" autocapitalize="off" errorText="Informe o login" />
+      </ion-item>
+      <ion-item>
+        <ion-input
+          label="Senha" labelPlacement="floating" type="password" formControlName="senha"
+          autocomplete="current-password" errorText="Informe a senha" />
+      </ion-item>
+    </ion-list>
+
+    @if (erro()) {
+      <p class="mensagem-erro" role="alert">{{ erro() }}</p>
+    }
+
+    <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="carregando()">
+      @if (carregando()) { <ion-spinner name="crescent" /> } @else { Entrar }
+    </ion-button>
+  </form>
+
+  <div class="rodape ion-text-center">
+    <ion-button fill="clear" size="small" (click)="configurarServidor()">
+      <ion-icon slot="start" name="server-outline" /> Servidor
+    </ion-button>
+    <ion-button fill="clear" size="small" routerLink="/sobre">
+      <ion-icon slot="start" name="information-circle-outline" /> Sobre
+    </ion-button>
+    <ion-text color="medium"><p class="servidor">{{ api.baseUrl() }}</p></ion-text>
+  </div>
+</ion-content>

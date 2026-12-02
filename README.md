@@ -2,6 +2,14 @@
 
 API do Sistema de Simulação de Eleição Eletrônica. Python 3.11+, FastAPI, SQLAlchemy 2, SQLite, JWT.
 
+> **Front-end (app Ionic):** fica na pasta [`frontend/`](frontend/README.md) deste mesmo repositório.
+>
+> ```
+> eleicaoEletronica/
+> ├── app/ tests/ scripts/ docs/   back-end (FastAPI) — este README
+> └── frontend/                    app mobile Ionic + Angular — frontend/README.md
+> ```
+
 ## Sumário
 
 1. [Executar](#executar)
