@@ -1,0 +1,30 @@
+<app-header titulo="Eleitores" />
+
+<ion-content>
+  <ion-searchbar placeholder="Buscar por nome" [debounce]="400" (ionInput)="carregar($any($event).detail.value)" />
+
+  @if (carregando()) {
+    <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else if (erro()) {
+    <app-erro-conexao [mensagem]="erro()!" (tentarNovamente)="carregar()" />
+  } @else if (eleitores().length === 0) {
+    <app-estado-vazio mensagem="Nenhum eleitor cadastrado." />
+  } @else {
+    <ion-list>
+      @for (e of eleitores(); track e.id) {
+        <ion-item [routerLink]="['/chefe/eleitores', e.id]">
+          <ion-label>
+            <h2>{{ e.nome }}</h2>
+            <p>{{ e.login }}</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/chefe/eleitores/novo" aria-label="Novo eleitor">
+      <ion-icon name="add" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

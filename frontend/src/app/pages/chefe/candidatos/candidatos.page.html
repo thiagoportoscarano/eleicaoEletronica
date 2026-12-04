@@ -1,0 +1,23 @@
+<app-header titulo="Candidatos" />
+
+<ion-content>
+  @if (carregando()) {
+    <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else if (erro()) {
+    <app-erro-conexao [mensagem]="erro()!" (tentarNovamente)="carregar()" />
+  } @else if (candidatos().length === 0) {
+    <app-estado-vazio mensagem="Nenhum candidato cadastrado." />
+  } @else {
+    <ion-list>
+      @for (c of candidatos(); track c.id) {
+        <app-candidato-item [candidato]="c" [botao]="true" [routerLink]="['/chefe/candidatos', c.id]" />
+      }
+    </ion-list>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/chefe/candidatos/novo" aria-label="Novo candidato">
+      <ion-icon name="add" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

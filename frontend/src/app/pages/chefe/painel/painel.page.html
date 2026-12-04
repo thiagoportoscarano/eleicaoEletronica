@@ -1,0 +1,25 @@
+<app-header titulo="Painel do Chefe" />
+
+<ion-content class="ion-padding">
+  @if (carregando()) {
+    <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else if (erro()) {
+    <app-erro-conexao [mensagem]="erro()!" (tentarNovamente)="carregar()" />
+  } @else if (!eleicao()) {
+    <app-estado-vazio mensagem="Nenhuma eleição cadastrada.">
+      <ion-button routerLink="/chefe/painel/eleicao/nova">Cadastrar eleição</ion-button>
+    </app-estado-vazio>
+  } @else {
+    @let e = eleicao()!;
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ e.titulo || 'Eleição #' + e.id }}</ion-card-title>
+        <ion-card-subtitle>{{ e.turno }}º turno · {{ e.data }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <app-situacao-chip [situacao]="e.situacao" />
+        <!-- TODO (Integrante 2): horários e botões Editar / Abrir / Encerrar -->
+      </ion-card-content>
+    </ion-card>
+  }
+</ion-content>

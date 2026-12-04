@@ -1,0 +1,27 @@
+<app-header titulo="Votar" />
+
+<ion-content>
+  @if (carregando()) {
+    <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else if (erro()) {
+    <app-erro-conexao [mensagem]="erro()!" (tentarNovamente)="carregar()" />
+  } @else if (!eleicao()) {
+    <app-estado-vazio mensagem="Nenhuma eleição disponível." />
+  } @else {
+    <div class="ion-padding-horizontal ion-padding-top">
+      <app-situacao-chip [situacao]="eleicao()!.situacao" />
+    </div>
+    <ion-list>
+      @for (c of cargos(); track c.cargo) {
+        <ion-item [routerLink]="c.ja_votou ? null : ['/eleitor/votar', c.cargo]" [button]="!c.ja_votou">
+          <ion-label>{{ c.rotulo }}</ion-label>
+          @if (c.ja_votou) {
+            <ion-badge slot="end" color="success">Votado</ion-badge>
+          } @else {
+            <ion-note slot="end">{{ c.candidatos.length }} candidato(s)</ion-note>
+          }
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>

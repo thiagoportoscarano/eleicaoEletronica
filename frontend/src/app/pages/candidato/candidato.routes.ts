@@ -1,8 +1,12 @@
 import { Routes } from '@angular/router';
 
-/** Filhas de /candidato. O primeiro segmento de cada rota é uma aba (layout/abas.ts). */
+/** Filhas de /candidato. */
 const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'sobre' },
+  { path: '', pathMatch: 'full', redirectTo: 'acompanhamento' },
+  {
+    path: 'acompanhamento',
+    loadComponent: () => import('./acompanhamento/acompanhamento.page').then((m) => m.AcompanhamentoPage),
+  },
   { path: 'sobre', loadComponent: () => import('../sobre/sobre.page').then((m) => m.SobrePage) },
 ];
 
