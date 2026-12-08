@@ -1,34 +1,39 @@
-import { Component, inject } from '@angular/core';
-import { IonContent, IonNote } from '@ionic/angular/standalone';
+import { Component, inject, viewChild } from '@angular/core';
+import { IonContent, IonText, ViewWillEnter, ViewWillLeave } from '@ionic/angular/standalone';
 import { AuthService } from '../../../core/auth/auth.service';
-import { ApuracaoService } from '../../../core/services/apuracao.service';
-import { EleicoesService } from '../../../core/services/eleicoes.service';
 import { AppHeaderComponent } from '../../../shared';
+import { PainelApuracaoComponent } from '../../../shared/components/painel-apuracao/painel-apuracao.component';
 
 /**
- * ACOMPANHAMENTO DO CANDIDATO — responsável: Integrante 5
+ * ACOMPANHAMENTO DO CANDIDATO ("Meu cargo")
  *
  * Endpoints: GET /eleicoes/atual · GET /eleicoes/{id}/apuracao · GET /eleicoes/{id}/resultado
- * (o back já devolve só o cargo do candidato logado)
- *
- * TODO:
- *  [ ] Mesmo comportamento da ApuracaoPage, destacando o próprio candidato (auth.usuario().nome)
- *  [ ] Dica: dá para reaproveitar a lógica da ApuracaoPage (ou extrair um componente)
+ * O back já devolve só o cargo do candidato logado; aqui reaproveitamos o PainelApuracaoComponent
+ * e destacamos o próprio candidato.
  */
 @Component({
   selector: 'app-acompanhamento',
   standalone: true,
-  imports: [AppHeaderComponent, IonContent, IonNote],
+  imports: [AppHeaderComponent, IonContent, IonText, PainelApuracaoComponent],
   template: `
     <app-header titulo="Meu cargo" />
-    <ion-content class="ion-padding">
-      <p>Olá, {{ auth.usuario()?.nome }}.</p>
-      <ion-note>TODO (Integrante 5): votos do seu cargo.</ion-note>
+    <ion-content>
+      <ion-text color="medium">
+        <p class="ion-padding-horizontal">Olá, {{ auth.usuario()?.nome }}. Acompanhe os votos do seu cargo.</p>
+      </ion-text>
+      <app-painel-apuracao [destacar]="auth.usuario()?.nome ?? null" />
     </ion-content>
   `,
 })
-export class AcompanhamentoPage {
+export class AcompanhamentoPage implements ViewWillEnter, ViewWillLeave {
   protected auth = inject(AuthService);
-  private eleicoes = inject(EleicoesService);
-  private apuracao = inject(ApuracaoService);
+  private painel = viewChild.required(PainelApuracaoComponent);
+
+  ionViewWillEnter() {
+    this.painel().iniciar();
+  }
+
+  ionViewWillLeave() {
+    this.painel().parar();
+  }
 }

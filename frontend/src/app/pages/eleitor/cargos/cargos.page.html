@@ -11,17 +11,38 @@
     <div class="ion-padding-horizontal ion-padding-top">
       <app-situacao-chip [situacao]="eleicao()!.situacao" />
     </div>
-    <ion-list>
-      @for (c of cargos(); track c.cargo) {
-        <ion-item [routerLink]="c.ja_votou ? null : ['/eleitor/votar', c.cargo]" [button]="!c.ja_votou">
-          <ion-label>{{ c.rotulo }}</ion-label>
-          @if (c.ja_votou) {
-            <ion-badge slot="end" color="success">Votado</ion-badge>
-          } @else {
-            <ion-note slot="end">{{ c.candidatos.length }} candidato(s)</ion-note>
-          }
-        </ion-item>
+
+    @if (aviso()) {
+      <div class="ion-padding-horizontal">
+        <ion-note color="warning">{{ aviso() }}</ion-note>
+      </div>
+    }
+
+    @if (cargos().length === 0) {
+      <app-estado-vazio mensagem="Nenhum cargo com candidatos nesta eleição." />
+    } @else {
+      @if (aberta() && todosVotados()) {
+        <div class="ion-padding ion-text-center">
+          <p>Você já votou em todos os cargos. Obrigado por participar!</p>
+          <ion-button routerLink="/eleitor/comprovante">Ver comprovante</ion-button>
+        </div>
       }
-    </ion-list>
+
+      <ion-list>
+        @for (c of cargos(); track c.cargo) {
+          <ion-item
+            [routerLink]="podeVotar(c) ? ['/eleitor/votar', c.cargo] : null"
+            [button]="podeVotar(c)"
+            [disabled]="!aberta() && !c.ja_votou">
+            <ion-label>{{ c.rotulo }}</ion-label>
+            @if (c.ja_votou) {
+              <ion-badge slot="end" color="success">Votado</ion-badge>
+            } @else {
+              <ion-note slot="end">{{ c.candidatos.length }} candidato(s)</ion-note>
+            }
+          </ion-item>
+        }
+      </ion-list>
+    }
   }
 </ion-content>
