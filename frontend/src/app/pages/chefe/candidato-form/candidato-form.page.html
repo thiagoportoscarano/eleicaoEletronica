@@ -1,0 +1,56 @@
+<app-header [titulo]="id ? 'Editar candidato' : 'Novo candidato'" voltarPara="/chefe/candidatos" />
+
+<ion-content class="ion-padding">
+  @if (carregando()) {
+    <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else if (erroCarga()) {
+    <app-erro-conexao [mensagem]="erroCarga()!" (tentarNovamente)="carregar()" />
+  } @else {
+    @if (bloqueado()) {
+      <p class="mensagem-erro">
+        {{ eleicao() ? 'Candidatos só podem ser alterados com a eleição AGENDADA.' : 'Cadastre uma eleição antes de incluir candidatos.' }}
+      </p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="salvar()">
+      <ion-list lines="full">
+        <ion-item>
+          <ion-input label="Nome" labelPlacement="floating" formControlName="nome" errorText="Informe de 2 a 120 caracteres" />
+        </ion-item>
+        <ion-item>
+          <ion-input
+            [label]="id ? 'Novo login (opcional)' : 'Login'" labelPlacement="floating" formControlName="login"
+            autocomplete="off" autocapitalize="off" errorText="Informe de 3 a 60 caracteres" />
+        </ion-item>
+        <ion-item>
+          <ion-input
+            [label]="id ? 'Nova senha (opcional)' : 'Senha'" labelPlacement="floating" type="password"
+            formControlName="senha" autocomplete="new-password" errorText="Informe de 4 a 100 caracteres" />
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Número" labelPlacement="floating" type="number" inputmode="numeric" formControlName="numero"
+            errorText="Informe um número de 1 a 99999" />
+        </ion-item>
+        <ion-item>
+          <ion-input label="Partido" labelPlacement="floating" formControlName="partido" errorText="Informe até 40 caracteres" />
+        </ion-item>
+        <ion-item>
+          <ion-select label="Cargo" formControlName="cargo" errorText="Escolha o cargo">
+            @for (c of cargos; track c.valor) {
+              <ion-select-option [value]="c.valor">{{ c.rotulo }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      </ion-list>
+
+      @if (erro()) {
+        <p class="mensagem-erro" role="alert">{{ erro() }}</p>
+      }
+
+      <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="salvando() || bloqueado()">
+        @if (salvando()) { <ion-spinner name="crescent" /> } @else { Salvar }
+      </ion-button>
+    </form>
+  }
+</ion-content>

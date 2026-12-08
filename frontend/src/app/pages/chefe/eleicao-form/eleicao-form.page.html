@@ -1,0 +1,47 @@
+<app-header [titulo]="id ? 'Editar eleição' : 'Nova eleição'" voltarPara="/chefe/painel" />
+
+<ion-content class="ion-padding">
+  @if (carregando()) {
+    <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else if (erroCarga()) {
+    <app-erro-conexao [mensagem]="erroCarga()!" (tentarNovamente)="carregar()" />
+  } @else {
+    @if (bloqueado()) {
+      <p class="mensagem-erro">Só é possível alterar uma eleição AGENDADA.</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="salvar()">
+      <ion-list lines="full">
+        <ion-item>
+          <ion-input label="Título (opcional)" labelPlacement="floating" formControlName="titulo" [maxlength]="150" />
+        </ion-item>
+        <ion-item>
+          <ion-input label="Data" labelPlacement="stacked" type="date" formControlName="data" errorText="Informe a data" />
+        </ion-item>
+        <ion-item>
+          <ion-select label="Turno" formControlName="turno">
+            <ion-select-option [value]="1">1º turno</ion-select-option>
+            <ion-select-option [value]="2">2º turno</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Abertura" labelPlacement="stacked" type="time" formControlName="hora_abertura" errorText="Informe o horário" />
+        </ion-item>
+        <ion-item>
+          <ion-input label="Encerramento" labelPlacement="stacked" type="time" formControlName="hora_encerramento" errorText="Informe o horário" />
+        </ion-item>
+      </ion-list>
+
+      @if (form.hasError('horarios')) {
+        <p class="mensagem-erro" role="alert">O encerramento deve ser depois da abertura.</p>
+      }
+      @if (erro()) {
+        <p class="mensagem-erro" role="alert">{{ erro() }}</p>
+      }
+
+      <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="salvando() || bloqueado()">
+        @if (salvando()) { <ion-spinner name="crescent" /> } @else { Salvar }
+      </ion-button>
+    </form>
+  }
+</ion-content>

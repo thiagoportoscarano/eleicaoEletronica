@@ -4,6 +4,7 @@ import {
   IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonContent, IonSpinner,
   ViewWillEnter,
 } from '@ionic/angular/standalone';
+import { Observable } from 'rxjs';
 import { Eleicao } from '../../../core/models';
 import { EleicoesService } from '../../../core/services/eleicoes.service';
 import { ErroApi } from '../../../core/utils/erros';
@@ -13,14 +14,6 @@ import { AppHeaderComponent, ConfirmarService, AvisoService, ErroConexaoComponen
  * PAINEL DO CHEFE — responsável: Integrante 2
  *
  * Endpoints: GET /eleicoes/atual · POST /eleicoes/{id}/abrir · POST /eleicoes/{id}/encerrar
- *
- * TODO:
- *  [ ] Mostrar dados da eleição atual (título, data, turno, horários, situação)
- *  [ ] Botão "Editar" (só AGENDADA) → /chefe/painel/eleicao/{id}
- *  [ ] Botão "Abrir votação" (só AGENDADA) com ConfirmarService → abrir()
- *      (409 se não houver candidatos: mostrar e.mensagem)
- *  [ ] Botão "Encerrar votação" (só ABERTA) com ConfirmarService (perigoso: true) → encerrar()
- *  [ ] Atalho para a apuração quando ABERTA/ENCERRADA
  */
 @Component({
   selector: 'app-painel',
@@ -39,6 +32,8 @@ export class PainelPage implements ViewWillEnter {
   carregando = signal(true);
   erro = signal<string | null>(null);
   eleicao = signal<Eleicao | null>(null);
+  /** true enquanto abre/encerra: evita toque duplo. */
+  processando = signal(false);
 
   /** Roda toda vez que a aba aparece (o Ionic mantém a page em cache). */
   ionViewWillEnter() {
@@ -58,11 +53,43 @@ export class PainelPage implements ViewWillEnter {
     });
   }
 
-  async abrir() {
-    // TODO (Integrante 2): confirmar e chamar this.eleicoes.abrir(id)
+  async abrir(eleicao: Eleicao) {
+    const ok = await this.confirmar.perguntar({
+      titulo: 'Abrir votação',
+      mensagem: 'Os eleitores poderão votar e os candidatos não poderão mais ser alterados.',
+      textoConfirmar: 'Abrir',
+    });
+    if (ok) this.mudarSituacao(this.eleicoes.abrir(eleicao.id), 'Votação aberta.');
   }
 
-  async encerrar() {
-    // TODO (Integrante 2): confirmar (perigoso) e chamar this.eleicoes.encerrar(id)
+  async encerrar(eleicao: Eleicao) {
+    const ok = await this.confirmar.perguntar({
+      titulo: 'Encerrar votação',
+      mensagem: 'Nenhum voto novo será aceito. Não é possível reabrir.',
+      textoConfirmar: 'Encerrar',
+      perigoso: true,
+    });
+    if (ok) this.mudarSituacao(this.eleicoes.encerrar(eleicao.id), 'Votação encerrada.');
+  }
+
+  /** '2026-12-07' → '07/12/2026' (sem Date, para não mudar de dia por fuso). */
+  dataBr(data: string) {
+    return data.split('-').reverse().join('/');
+  }
+
+  private mudarSituacao(acao: Observable<Eleicao>, sucesso: string) {
+    this.processando.set(true);
+    acao.subscribe({
+      next: (e) => {
+        this.processando.set(false);
+        this.eleicao.set(e);
+        this.aviso.sucesso(sucesso);
+      },
+      error: (err: ErroApi) => {
+        this.processando.set(false);
+        this.aviso.erro(err.mensagem); // ex.: 409 "sem candidatos cadastrados"
+        this.carregar();
+      },
+    });
   }
 }

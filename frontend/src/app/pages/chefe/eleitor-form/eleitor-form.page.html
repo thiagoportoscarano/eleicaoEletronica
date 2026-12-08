@@ -1,0 +1,35 @@
+<app-header [titulo]="id ? 'Editar eleitor' : 'Novo eleitor'" voltarPara="/chefe/eleitores" />
+
+<ion-content class="ion-padding">
+  @if (carregando()) {
+    <div class="ion-text-center ion-padding"><ion-spinner /></div>
+  } @else if (erroCarga()) {
+    <app-erro-conexao [mensagem]="erroCarga()!" (tentarNovamente)="carregar()" />
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="salvar()">
+      <ion-list lines="full">
+        <ion-item>
+          <ion-input label="Nome" labelPlacement="floating" formControlName="nome" errorText="Informe de 2 a 120 caracteres" />
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Login" labelPlacement="floating" formControlName="login" autocomplete="off" autocapitalize="off"
+            errorText="Informe de 3 a 60 caracteres" />
+        </ion-item>
+        <ion-item>
+          <ion-input
+            [label]="id ? 'Nova senha (opcional)' : 'Senha'" labelPlacement="floating" type="password"
+            formControlName="senha" autocomplete="new-password" errorText="Informe de 4 a 100 caracteres" />
+        </ion-item>
+      </ion-list>
+
+      @if (erro()) {
+        <p class="mensagem-erro" role="alert">{{ erro() }}</p>
+      }
+
+      <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="salvando()">
+        @if (salvando()) { <ion-spinner name="crescent" /> } @else { Salvar }
+      </ion-button>
+    </form>
+  }
+</ion-content>

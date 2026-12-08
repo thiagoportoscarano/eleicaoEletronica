@@ -1,7 +1,7 @@
 <app-header titulo="Eleitores" />
 
 <ion-content>
-  <ion-searchbar placeholder="Buscar por nome" [debounce]="400" (ionInput)="carregar($any($event).detail.value)" />
+  <ion-searchbar placeholder="Buscar por nome" [debounce]="400" (ionInput)="buscar($any($event).detail.value)" />
 
   @if (carregando()) {
     <div class="ion-text-center ion-padding"><ion-spinner /></div>
@@ -17,6 +17,9 @@
             <h2>{{ e.nome }}</h2>
             <p>{{ e.login }}</p>
           </ion-label>
+          <ion-button slot="end" fill="clear" color="danger" [attr.aria-label]="'Excluir ' + e.nome" (click)="excluir(e, $event)">
+            <ion-icon slot="icon-only" name="trash-outline" />
+          </ion-button>
         </ion-item>
       }
     </ion-list>

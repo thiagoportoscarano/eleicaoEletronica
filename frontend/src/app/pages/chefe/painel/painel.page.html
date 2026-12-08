@@ -14,12 +14,29 @@
     <ion-card>
       <ion-card-header>
         <ion-card-title>{{ e.titulo || 'Eleição #' + e.id }}</ion-card-title>
-        <ion-card-subtitle>{{ e.turno }}º turno · {{ e.data }}</ion-card-subtitle>
+        <ion-card-subtitle>{{ e.turno }}º turno · {{ dataBr(e.data) }}</ion-card-subtitle>
       </ion-card-header>
       <ion-card-content>
         <app-situacao-chip [situacao]="e.situacao" />
-        <!-- TODO (Integrante 2): horários e botões Editar / Abrir / Encerrar -->
+        <p>Abertura: {{ e.hora_abertura.slice(0, 5) }} · Encerramento: {{ e.hora_encerramento.slice(0, 5) }}</p>
       </ion-card-content>
     </ion-card>
+
+    <div class="ion-padding-horizontal">
+      @if (e.situacao === 'AGENDADA') {
+        <ion-button expand="block" [disabled]="processando()" (click)="abrir(e)">Abrir votação</ion-button>
+        <ion-button expand="block" fill="outline" [routerLink]="['/chefe/painel/eleicao', e.id]">Editar</ion-button>
+      } @else {
+        @if (e.situacao === 'ABERTA') {
+          <ion-button expand="block" color="danger" [disabled]="processando()" (click)="encerrar(e)">
+            Encerrar votação
+          </ion-button>
+        }
+        <ion-button expand="block" fill="outline" routerLink="/chefe/apuracao">Ver apuração</ion-button>
+        @if (e.situacao === 'ENCERRADA') {
+          <ion-button expand="block" routerLink="/chefe/painel/eleicao/nova">Nova eleição</ion-button>
+        }
+      }
+    </div>
   }
 </ion-content>
